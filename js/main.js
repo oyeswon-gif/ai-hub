@@ -65,6 +65,8 @@ function build() {
 const result = load();
 setRenderer(render);
 build();
+const hashScreen = (location.hash.match(/screen=(\w+)/) || [])[1];
+if (hashScreen && SCREENS[hashScreen]) ui.screen = hashScreen;
 document.getElementById('ver').textContent = 'v' + VERSION;
 bell.addEventListener('click', openNotices);
 bell.addEventListener('click', () => setTimeout(render, 50));

@@ -22,5 +22,15 @@
     <p>주의: iframe에는 노치·홈 인디케이터가 없어 <code>env(safe-area-inset-*)</code>는 0으로 계산됩니다. 실제 iPhone Safe Area는 본문 CSS에 반영되어 있으나 이 프레임에서는 확인되지 않습니다.</p>
     <p>이 페이지는 개발 검증 도구이며 앱 동작에는 쓰이지 않습니다.</p>
   </div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const src = '../index.html' + (q.has('fresh') ? '?fresh=1' : '?frame=1');
+  document.getElementById('f').src = src;
+  if (q.get('screen')) {
+    document.getElementById('f').addEventListener('load', () => {
+      try { document.getElementById('f').contentWindow.location.hash = 'screen=' + q.get('screen'); } catch (e) {}
+    });
+  }
+</script>
 </body>
 </html>
