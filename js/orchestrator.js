@@ -104,12 +104,15 @@ async function runQueue(job) {
   window.dispatchEvent(new CustomEvent('aihub:job', { detail: { jobId: job.id } }));
   try {
     const isParallel = ['parallel', 'verify'].includes(job.mode);
+    const chained = ['sequential', 'collab'].includes(job.mode);
     if (isParallel) {
       await Promise.all(job.subtasks.map(s => runSubtask(job, s)));
     } else {
       for (const s of job.subtasks) {
         if (job.cancelled) break;
         await runSubtask(job, s);
+        // 순차/협업은 앞 단계가 끝나야 다음 프롬프트에 결과를 넣을 수 있다
+        if (chained && ['waiting_manual', 'running', 'failed', 'cancelled'].includes(s.status)) break;
       }
     }
   } finally {
@@ -285,6 +288,10 @@ export function submitResult(jobId, subId, text) {
   sub.note = s.blocked.length ? `외부 지시 차단 ${s.blocked.length}건` : '';
   write('jobs');
   finalize(job);
+  // 순차·협업: 앞 단계 결과를 다음 프롬프트에 넣기 위해 이어서 실행
+  if (['sequential', 'collab'].includes(job.mode) && !job.cancelled && job.subtasks.some(x => x.status === 'pending')) {
+    setTimeout(() => runQueue(job), 0);
+  }
   return { job, blocked: s.blocked };
 }
 
