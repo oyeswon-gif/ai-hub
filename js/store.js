@@ -1,6 +1,6 @@
 /* 저장소: localStorage + v0.2/v0.3.1 → v0.9 마이그레이션 */
 import { uid, nowISO, dayKey, monthKey, hash } from './util.js';
-import { DEFAULT_AGENTS } from './seed.js';
+import { DEFAULT_AGENTS, DEFAULT_RULES } from './seed.js';
 
 const P = 'aihub:';
 export const SCHEMA = 3;
@@ -198,6 +198,14 @@ export function load() {
     state.bridge = readRaw('bridge') || { tasks: {}, lastPoll: null };
     state.settings = deepMerge(DEFAULT_SETTINGS, readRaw('settings') || {});
     return { migrated: false };
+  }
+
+  if (!state.automation.rules.length) {
+    state.automation.rules = DEFAULT_RULES.map(r => ({
+      id: uid('rule'), ...r, enabled: false, createdAt: nowISO(),
+      lastRunAt: null, lastResult: '', nextAt: null, needsApproval: true,
+    }));
+    write('automation');
   }
 
   const legacy = migrateLegacy();

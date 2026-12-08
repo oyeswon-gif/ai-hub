@@ -153,3 +153,23 @@ export const ADAPTER_LABELS = {
 };
 
 export const CAPABILITIES = ['대화', '조사', '문서 작성', '코드', '예약 대행', '전화 대행', '쇼핑 비교', '일정·할 일', '이메일', '파일 작업'];
+
+/* 자동화 예시 — 기본은 꺼짐. 사용자가 직접 켜야 실행된다. */
+export const DEFAULT_RULES = [
+  {
+    name: '아침 일정·할 일 브리핑', type: 'daily', time: '07:00', day: 1, hours: 6,
+    mode: 'auto', agentIds: [], project: '기본',
+    prompt: '오늘 일정과 할 일을 정리하고, 놓치면 안 되는 일정 3개와 준비물을 알려줘.',
+  },
+  {
+    name: '여행 준비 상황 점검', type: 'weekly', time: '09:00', day: 1, hours: 6,
+    mode: 'auto', agentIds: [], project: '여행',
+    prompt: '나고야 여행 준비 상황을 점검하고 남은 할 일과 예약 여부를 정리해줘.',
+  },
+  {
+    name: '여러 AI 결과 교차 검증', type: 'weekly', time: '18:00', day: 5, hours: 6,
+    mode: 'verify', agentIds: [], project: '기본',
+    prompt: '이번 주 여행 준비에서 빠진 것이 없는지 점검하고, 확인된 사실과 추정을 나눠 정리해줘.',
+  },
+];
+
