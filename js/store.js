@@ -316,6 +316,8 @@ export function importBundle(x, { keepSecret = true } = {}) {
 
 export function deleteEverything() {
   ['meta', 'agents', 'jobs', 'memory', 'automation', 'usage', 'notices', 'bridge', 'settings'].forEach(k => localStorage.removeItem(P + k));
+  // 이전 버전(v0.2/v0.3.1) 데이터도 함께 삭제해야 다시 이전되지 않는다
+  ['agents', 'jobs', 'memo', 'cueEmail'].forEach(k => { try { localStorage.removeItem('hub2:' + k); } catch { /* noop */ } });
 }
 
 export function resetAgentsToDefaults() {
