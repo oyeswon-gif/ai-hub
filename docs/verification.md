@@ -67,7 +67,8 @@
 
 ## 증적 파일
 
-- `browser/v09-home-390-full-2026-12-08-182630.png` — 홈(라이트, 390)
+- `browser/v09-home-final-390-2026-12-08-185846.png` — 홈 최종 빌드(라이트, 390)
+- `browser/v09-home-390-full-2026-12-08-182630.png` — 홈 1차 테스트
 - `browser/v09-jobs-approval-390-2026-12-08-182924.png` — 승인 대기 작업
 - `browser/v09-jobs-dark-390-2026-12-08-184810.png` — 작업(다크)
 - `browser/v09-chat-dark-390-2026-12-08-184821.png` — 그룹 채팅(다크)
