@@ -3,6 +3,7 @@ import { state, write, agentById } from './store.js';
 import { plan, buildPrompt, modeLabel, compareSubResults, analyze } from './planner.js';
 import { getAdapter } from './adapters/index.js';
 import { connState, recordOutcome, isAuto } from './gateway.js';
+import { connLabel } from './adapters/index.js';
 import { check as limitCheck, spend } from './limits.js';
 import { selectForPrompt, logJob, ingestExternal } from './memory.js';
 import { uid, nowISO, sanitizeExternal, fmtDuration, fmtDateTime, hash } from './util.js';
@@ -29,7 +30,7 @@ export function computeStatus(job) {
   return 'pending';
 }
 
-export function createJob({ request, mode = 'auto', agentIds = [], project = '기본', ruleId = null, title = '' }) {
+export function createJob({ request, mode = 'auto', agentIds = [], project = '기본', ruleId = null, title = '', requiresApproval = false }) {
   const text = (request || '').trim();
   if (!text) return { error: '요청 내용을 입력하세요.' };
   const p = plan(text, { mode, agentIds });
@@ -39,8 +40,8 @@ export function createJob({ request, mode = 'auto', agentIds = [], project = '�
     id: uid('job'), title: title || text.slice(0, 120), request: text, mode,
     purpose: p.purpose.purpose, purposeLabel: p.purpose.label,
     project, createdAt: now, startedAt: null, finishedAt: null,
-    status: 'pending', subtasks: p.subtasks, approved: !p.needsApproval,
-    needsApproval: p.needsApproval, riskyHits: p.purpose.riskyHits,
+    status: 'pending', subtasks: p.subtasks, approved: !(p.needsApproval || requiresApproval),
+    needsApproval: p.needsApproval || requiresApproval, riskyHits: p.purpose.riskyHits,
     cancelled: false, notes: p.notes || [], ruleId, report: '',
     ruleBased: true, memoryUsed: [],
   };
@@ -141,7 +142,7 @@ async function runSubtask(job, sub) {
   // 연결 상태 확인
   const cs = connState(agent);
   if (['needs_setup', 'needs_auth', 'error', 'unlinked', 'disabled'].includes(cs) && sub.auto) {
-    const errMsg = `연결 상태: ${cs} — AI 관리에서 연결 설정을 확인하세요.`;
+    const errMsg = `연결 상태: ${connLabel(cs)} — AI 관리에서 연결 설정을 확인하세요.`;
     recordOutcome(agent, false, 0, errMsg);
     // 장애 대응: 연결되지 않은 AI 대신 다음 AI로 재배정
     if (job.mode === 'failover' && (sub.fallbackIds || []).length) {
@@ -150,7 +151,7 @@ async function runSubtask(job, sub) {
       if (fb && fb.enabled) {
         sub.agentId = fb.id;
         sub.status = 'pending';
-        sub.note = `장애 대응: ${agent.name}(${cs}) → ${fb.name}로 재배정`;
+        sub.note = `장애 대응: ${agent.name}(${connLabel(cs)}) → ${fb.name}로 재배정`;
         write('jobs');
         return runSubtask(job, sub);
       }

@@ -87,6 +87,7 @@ export async function runNow(rule, { auto = false } = {}) {
   const { job, error } = createJob({
     request: rule.prompt, mode: rule.mode, agentIds: rule.agentIds,
     project: rule.project, ruleId: rule.id, title: rule.name,
+    requiresApproval: rule.needsApproval !== false,
   });
   const run = { id: uid('run'), ruleId: rule.id, at: nowISO(), jobId: job?.id || null, status: error ? 'failed' : 'created', error: error || '' };
   state.automation.runs.unshift(run);
