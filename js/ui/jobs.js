@@ -6,7 +6,7 @@ import {
   buildReport, pollReplies, jobDuration,
 } from '../orchestrator.js';
 import { h, copyText, fmtDateTime, fmtTime } from '../util.js';
-import { icon, sheet, toast, pill, avatar, empty, closeSheet, confirmBox } from './core.js';
+import { icon, sheet, toast, pill, avatar, empty, closeSheet, confirmBox, mount } from './core.js';
 import { ui, rerender } from './nav.js';
 
 const FILTERS = [
@@ -28,7 +28,7 @@ export function render(root) {
   const list = state.jobs.filter(j => match(j, filter));
   const counts = Object.fromEntries(FILTERS.map(([f]) => [f, state.jobs.filter(j => match(j, f)).length]));
 
-  root.append(
+  mount(root,
     h('div', { class: 'row between', style: { marginBottom: '10px' } },
       h('div', { class: 'h1' }, '작업'),
       state.jobs.length ? h('button', { class: 'btn sm ghost', 'aria-label': 'Cue 회신 확인', onclick: refreshReplies }, icon('refresh', 16)) : null),

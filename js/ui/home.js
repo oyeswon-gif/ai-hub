@@ -5,7 +5,7 @@ import { connInfo } from '../gateway.js';
 import { activeJobs, JOB_LABELS, createJob, startJob } from '../orchestrator.js';
 import { summary as usageSummary } from '../limits.js';
 import { h, fmtTime, pct } from '../util.js';
-import { icon, sheet, toast, pill, avatar, empty, sectionHead, closeSheet } from './core.js';
+import { icon, sheet, toast, pill, avatar, empty, sectionHead, closeSheet, mount } from './core.js';
 import { setScreen, rerender } from './nav.js';
 import { nextSummary, describe } from '../automation.js';
 
@@ -18,7 +18,7 @@ export function render(root) {
   const active = activeJobs();
   const usage = usageSummary();
 
-  root.append(
+  mount(root,
     h('section', { class: 'hero' },
       h('div', { class: 'h1' }, '무엇을 도와드릴까요?'),
       h('p', { class: 'sub', style: { marginTop: '6px' } }, '여러 AI에게 한 번에 지시하고, 결과는 한곳에서 받습니다.'),

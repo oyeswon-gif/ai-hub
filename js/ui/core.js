@@ -127,6 +127,11 @@ export function empty(text) {
   return h('div', { class: 'empty' }, text);
 }
 
+/** null/배열을 안전하게 붙입니다 (append는 배열을 문자열로 바꿈) */
+export function mount(root, ...kids) {
+  root.append(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false));
+}
+
 export function card(...kids) {
   return h('div', { class: 'card' }, ...kids);
 }

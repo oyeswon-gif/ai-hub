@@ -2,7 +2,7 @@
 import { state, write, CATEGORIES, catLabel } from '../store.js';
 import { items, projects, saveItem, deleteItem, shareOf, setShare, wipe, SHARE_LEVELS, addProject } from '../memory.js';
 import { h, downloadJSON, pickFile, fmtTime, fmtDateTime } from '../util.js';
-import { icon, sheet, toast, pill, avatar, empty, closeSheet, confirmBox, labeled, sectionHead } from './core.js';
+import { icon, sheet, toast, pill, avatar, empty, closeSheet, confirmBox, labeled, sectionHead, mount } from './core.js';
 import { ui, rerender } from './nav.js';
 
 let q = '';
@@ -21,7 +21,7 @@ export function render(root) {
     listBox.replaceChildren(rows.length ? h('div', {}, rows.map(itemRow)) : empty('해당 메모리가 없습니다.'));
   };
 
-  root.append(
+  mount(root,
     h('div', { class: 'row between', style: { marginBottom: '12px' } },
       h('div', { class: 'h1' }, '메모리'),
       h('button', { class: 'iconbtn', onclick: () => editItem(null), 'aria-label': '메모리 추가' }, icon('plus', 22))),
@@ -118,7 +118,7 @@ function editItem(it) {
   const drawScope = () => {
     scopeBox.replaceChildren(
       h('button', { class: 'chip', 'aria-pressed': String(scope.has('all')), onclick: () => { scope.clear(); scope.add('all'); drawScope(); } }, '모든 AI'),
-      state.agents.map(a => h('button', {
+      ...state.agents.map(a => h('button', {
         class: 'chip', 'aria-pressed': String(scope.has(a.id)),
         onclick: () => {
           scope.delete('all');

@@ -92,10 +92,20 @@ export function selectForPrompt(request, agentId) {
     let s = 0;
     for (const w of words) if (hay.includes(w)) s += 1;
     if (it.category === 'rules') s += 0.5;
+    if (['result', 'agentLog'].includes(it.category)) s -= 1.5; // 과거 결과는 후순위
     if (s > 0) scored.push({ it, s });
   }
   scored.sort((a, b) => b.s - a.s || (b.it.updatedAt || '').localeCompare(a.it.updatedAt || ''));
-  const picked = scored.slice(0, 5);
+  let autoUsed = 0;
+  const picked = [];
+  for (const row of scored) {
+    if (['result', 'agentLog'].includes(row.it.category)) {
+      if (autoUsed >= 1) continue;
+      autoUsed++;
+    }
+    picked.push(row);
+    if (picked.length >= 5) break;
+  }
   let block = '';
   const used = [];
   for (const { it } of picked) {

@@ -4,7 +4,7 @@ import { modeLabel, MODES } from '../planner.js';
 import { SUB_LABELS, JOB_LABELS, createJob, startJob, submitResult, buildReport } from '../orchestrator.js';
 import { connInfo } from '../gateway.js';
 import { h, copyText, fmtTime, fmtDateTime } from '../util.js';
-import { icon, sheet, toast, pill, avatar, empty, closeSheet } from './core.js';
+import { icon, sheet, toast, pill, avatar, empty, closeSheet, mount } from './core.js';
 import { ui, setScreen, rerender } from './nav.js';
 
 let mode = 'auto';
@@ -14,7 +14,7 @@ export function render(root) {
   const filter = ui.chatAgentId || 'group';
   const jobs = state.jobs.filter(j => filter === 'group' || j.subtasks.some(s => s.agentId === filter)).slice(0, 15).reverse();
 
-  root.append(
+  mount(root,
     h('div', { class: 'chat-head' },
       h('div', { class: 'row between', style: { marginBottom: '8px' } },
         h('div', { class: 'h2' }, filter === 'group' ? '그룹 대화' : agentById(filter)?.name || 'AI'),

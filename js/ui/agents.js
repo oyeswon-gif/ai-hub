@@ -5,13 +5,13 @@ import { connInfo, connState, metrics, testConnection } from '../gateway.js';
 import { limitsOf } from '../limits.js';
 import { CAPABILITIES } from '../seed.js';
 import { h, safeUrl, fmtTime, fmtDateTime, fmtDuration, copyText } from '../util.js';
-import { icon, sheet, toast, pill, avatar, empty, closeSheet, confirmBox, kv, labeled } from './core.js';
+import { icon, sheet, toast, pill, avatar, empty, closeSheet, confirmBox, kv, labeled, mount } from './core.js';
 import { rerender } from './nav.js';
 import { openSettings } from './settings-screen.js';
 
 export function render(root) {
   const errs = state.agents.filter(a => a.enabled && connState(a) === 'error');
-  root.append(
+  mount(root,
     h('div', { class: 'row between', style: { marginBottom: '12px' } },
       h('div', { class: 'h1' }, 'AI 관리'),
       h('div', { class: 'row', style: { gap: '4px' } },
