@@ -88,7 +88,10 @@ export function plan(request, { mode = 'auto', agentIds = [] } = {}) {
   } else if (mode === 'parallel' || mode === 'verify' || mode === 'failover') {
     if (mode === 'failover') {
       const primary = (agentIds.length ? pool.find(x => x.id === agentIds[0]) : pickAgents(request, pool, 1)[0]) || pool[0];
-      const fallback = pool.filter(x => x.id !== primary.id).map(x => x.id);
+      const order = { bidirectional: 0, semi_auto: 1, manual: 2, needs_auth: 3, needs_setup: 4, unlinked: 5, error: 6 };
+      const others = state.agents.filter(x => x.enabled && x.id !== primary.id)
+        .sort((x, y) => (order[connState(x)] ?? 9) - (order[connState(y)] ?? 9));
+      const fallback = others.map(x => x.id);
       subtasks = [mk('기본 실행 · ' + primary.name, request, primary.id, [], fallback)];
       if (!fallback.length) notes.push('대체 AI가 없어 장애 대응은 재시도까지만 동작합니다.');
     } else {
