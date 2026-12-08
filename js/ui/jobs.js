@@ -82,7 +82,7 @@ function jobCard(job) {
     h('div', { class: 'row wrap', style: { marginTop: '14px', gap: '6px' } },
       job.status === 'awaiting_approval' ? h('button', { class: 'btn primary sm', onclick: async () => { await approveJob(job.id); rerender(); } }, '승인하고 실행') : null,
       ['pending', 'running', 'waiting_manual', 'awaiting_approval'].includes(job.status)
-        ? h('button', { class: 'btn sm danger', onclick: async () => { if (await confirmBox('작업 취소', '진행 중인 단계를 취소합니다. 이미 발송된 외부 요청은 되돌릴 수 없습니다.', { ok: '취소', danger: true })) { cancelJob(job.id); rerender(); } } }, '작업 취소')
+        ? h('button', { class: 'btn sm danger', onclick: async () => { if (await confirmBox('작업 취소', '진행 중인 단계를 취소합니다. 이미 발송된 외부 요청은 되돌릴 수 없습니다.', { ok: '작업 취소', cancel: '돌아가기', danger: true })) { cancelJob(job.id); rerender(); } } }, '작업 취소')
         : null,
       h('button', { class: 'btn sm', onclick: () => openReport(job.id) }, '통합 보고서'),
       h('button', { class: 'btn sm ghost', onclick: async () => {
@@ -123,7 +123,7 @@ function subCard(job, s) {
       : null,
     long ? h('button', { class: 'btn sm ghost', style: { marginTop: '6px' }, onclick: () => { open ? expanded.delete(s.id) : expanded.add(s.id); rerender(); } }, open ? '접기' : '전체 보기') : null,
     h('div', { class: 'acts' },
-      h('button', { class: 'btn sm', onclick: () => openAnswer(job.id, s.id) }, s.result ? '답변 수정' : '답변 입력'),
+      s.status !== 'cancelled' ? h('button', { class: 'btn sm', onclick: () => openAnswer(job.id, s.id) }, s.result ? '답변 수정' : '답변 입력') : null,
       h('button', { class: 'btn sm ghost', onclick: () => openPrompt(job, s) }, '프롬프트'),
       (s.link || a?.officialUrl) ? h('button', { class: 'btn sm ghost', onclick: () => window.open(s.link || a.officialUrl, '_blank', 'noopener') }, '열기') : null,
       s.status === 'failed' ? h('button', { class: 'btn sm ghost', onclick: async () => { const r = await retrySubtask(job.id, s.id); if (r.error) toast(r.error); rerender(); } }, '재시도') : null,
