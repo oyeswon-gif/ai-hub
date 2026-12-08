@@ -31,7 +31,7 @@ export function render(root) {
   mount(root,
     h('div', { class: 'row between', style: { marginBottom: '10px' } },
       h('div', { class: 'h1' }, '작업'),
-      state.jobs.length ? h('button', { class: 'btn sm ghost', 'aria-label': 'Cue 회신 확인', onclick: refreshReplies }, icon('refresh', 16)) : null),
+      state.jobs.length && state.settings.gas.url ? h('button', { class: 'btn sm ghost', 'aria-label': 'Cue 회신 확인', onclick: refreshReplies }, icon('refresh', 16)) : null),
     h('div', { class: 'chips', style: { paddingBottom: '10px' } },
       FILTERS.map(([f, l]) => h('button', {
         class: 'chip', 'aria-pressed': String(filter === f),
@@ -71,7 +71,9 @@ function jobCard(job) {
     ),
     job.needsApproval && !job.approved && job.status === 'awaiting_approval'
       ? h('div', { class: 'warnbox', style: { marginTop: '10px' } },
-        `외부 영향 가능성(${job.riskyHits.join(', ') || '발송'}) — 승인해야 실행합니다.`)
+        job.riskyHits?.length
+          ? `외부 영향 가능성(${job.riskyHits.join(', ')}) — 승인해야 실행합니다.`
+          : '자동화·외부 영향 작업은 승인 후 실행합니다. 내용을 확인하고 승인하세요.')
       : null,
     job.notes?.length ? h('div', { class: 'hint', style: { marginTop: '8px' } }, job.notes.join(' · ')) : null,
 

@@ -56,7 +56,7 @@ function scoreAgent(agent, text) {
   const words = keywords(text);
   let s = 0;
   for (const w of words) if (hay.includes(w)) s += 2;
-  if (agent.adapter === 'email') s += 0.4;
+  if (agent.adapter === 'email' && connState(agent) !== 'needs_setup') s += 0.4;
   if (isAuto(agent)) s += 0.3;
   const st = connState(agent);
   if (['needs_setup', 'needs_auth', 'error', 'unlinked'].includes(st)) s -= 2.5; // 미설정 AI는 후순위
