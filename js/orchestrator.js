@@ -267,7 +267,7 @@ export function submitResult(jobId, subId, text) {
   sub.result = s.text;
   sub.status = 'done';
   sub.endedAt = nowISO();
-  if (s.blocked.length) sub.note = `외부 지시 차단 ${s.blocked.length}건`;
+  sub.note = s.blocked.length ? `외부 지시 차단 ${s.blocked.length}건` : '';
   write('jobs');
   finalize(job);
   return { job, blocked: s.blocked };
@@ -356,6 +356,7 @@ export function activeJobs() {
 
 export function jobDuration(job) {
   if (!job.startedAt) return '—';
+  if (!job.finishedAt && ['pending', 'waiting_manual', 'awaiting_approval'].includes(job.status)) return '—';
   const end = job.finishedAt ? new Date(job.finishedAt) : new Date();
   return fmtDuration(end - new Date(job.startedAt));
 }

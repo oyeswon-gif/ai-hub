@@ -58,6 +58,7 @@ function jobCard(job) {
           pill(job.status === 'done' ? 'ok' : job.status === 'failed' ? 'bad' : job.status === 'awaiting_approval' ? 'warn' : job.status === 'cancelled' ? 'gray' : 'info', JOB_LABELS[job.status] || job.status),
           pill('gray', modeLabel(job.mode)),
           pill('gray', job.purposeLabel || job.purpose),
+          job.memoryUsed?.length ? pill('gray', `메모리 ${job.memoryUsed.length}`) : null,
           running ? pill('info', '실행 중') : null,
         ),
       ),
@@ -121,7 +122,7 @@ function subCard(job, s) {
     long ? h('button', { class: 'btn sm ghost', style: { marginTop: '6px' }, onclick: () => { open ? expanded.delete(s.id) : expanded.add(s.id); rerender(); } }, open ? '접기' : '전체 보기') : null,
     h('div', { class: 'acts' },
       h('button', { class: 'btn sm', onclick: () => openAnswer(job.id, s.id) }, s.result ? '답변 수정' : '답변 입력'),
-      h('button', { class: 'btn sm ghost', onclick: async () => { (await copyText(s.prompt)) ? toast('프롬프트 복사') : toast('복사 실패'); } }, '프롬프트'),
+      h('button', { class: 'btn sm ghost', onclick: () => openPrompt(job, s) }, '프롬프트'),
       (s.link || a?.officialUrl) ? h('button', { class: 'btn sm ghost', onclick: () => window.open(s.link || a.officialUrl, '_blank', 'noopener') }, '열기') : null,
       s.status === 'failed' ? h('button', { class: 'btn sm ghost', onclick: async () => { const r = await retrySubtask(job.id, s.id); if (r.error) toast(r.error); rerender(); } }, '재시도') : null,
       a?.adapter === 'email' && s.status === 'running' ? h('button', { class: 'btn sm ghost', onclick: refreshReplies }, '회신 확인') : null,
@@ -131,6 +132,20 @@ function subCard(job, s) {
 
 function subTone(st) {
   return { done: 'ok', failed: 'bad', running: 'info', waiting_manual: 'warn', awaiting_approval: 'warn', cancelled: 'gray', skipped: 'gray' }[st] || 'gray';
+}
+
+function openPrompt(job, s) {
+  const a = agentById(s.agentId);
+  const ta = h('textarea', { rows: 14, readonly: true, class: 'mono', style: { fontSize: '12.5px' } });
+  ta.value = s.prompt || '(프롬프트가 아직 생성되지 않았습니다)';
+  sheet(`프롬프트 · ${a?.name || 'AI'}`, h('div', {},
+    h('div', { class: 'hint', style: { marginBottom: '8px' } }, '공통 메모리에서 선별된 내용과 Task ID가 포함됩니다. 이 내용을 그대로 AI에 붙여넣으세요.'),
+    ta,
+  ), {
+    foot: h('div', { class: 'row', style: { gap: '8px', width: '100%' } },
+      h('button', { class: 'btn ghost grow', onclick: async () => { (await copyText(ta.value)) ? toast('복사했습니다.') : toast('복사 실패'); } }, '복사'),
+      h('button', { class: 'btn primary grow', onclick: closeSheet }, '닫기')),
+  });
 }
 
 function openAnswer(jobId, subId) {
