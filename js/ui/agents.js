@@ -36,6 +36,7 @@ function agentRow(a) {
   const ad = getAdapter(a.adapter);
   const autoCall = ad.mode === 'auto';
   const autoCollect = a.adapter === 'email';
+  const sendLabel = ad.mode === 'auto' ? '자동 호출' : ad.mode === 'semi' ? '반자동 전달' : '수동 전달';
   return h('article', { class: 'agent-card' },
     h('div', { class: 'ah' },
       avatar(a, 40),
@@ -50,7 +51,7 @@ function agentRow(a) {
       }),
     ),
     h('div', { class: 'row wrap', style: { marginTop: '10px', gap: '6px' } },
-      pill('gray', autoCall ? '자동 호출' : '수동 전달'),
+      pill('gray', sendLabel),
       pill('gray', autoCollect ? '답변 자동 수집' : '답변 수동'),
       m.rate !== null ? pill('gray', `성공률 ${m.rate}%`) : null,
       m.avg !== null ? pill('gray', `평균 ${fmtDuration(m.avg)}`) : null,

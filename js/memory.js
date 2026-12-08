@@ -125,9 +125,10 @@ export function ingestExternal(text) {
 
 /** 작업 종료 시 이력·결과를 자동 메모리에 남긴다 */
 export function logJob(job, { project = '기본' } = {}) {
+  const ko = { done: '완료', failed: '실패', waiting_manual: '수동 대기', running: '진행 중', cancelled: '취소', pending: '대기', skipped: '건너뜀', awaiting_approval: '승인 대기' };
   const summary = job.subtasks.map(s => {
     const nm = agentById(s.agentId)?.name || 'AI';
-    const st = { done: '완료', failed: '실패', waiting_manual: '수동 대기', running: '진행 중', cancelled: '취소', pending: '대기', skipped: '건너뜀', awaiting_approval: '승인 대기' }[s.status] || s.status;
+    const st = ko[s.status] || s.status;
     return `${nm}: ${st}${s.result ? ` — ${String(s.result).replace(/\s+/g, ' ').slice(0, 160)}` : ''}`;
   }).join('\n');
   saveItem({
@@ -139,7 +140,7 @@ export function logJob(job, { project = '기본' } = {}) {
   saveItem({
     category: 'agentLog', project,
     title: `작업 이력 ${job.subtasks.length}건 · ${new Date(job.createdAt).toLocaleDateString('ko-KR')}`,
-    body: job.subtasks.map(s => `${agentById(s.agentId)?.name || 'AI'} → ${s.status}`).join(', '),
+    body: job.subtasks.map(s => `${agentById(s.agentId)?.name || 'AI'} → ${ko[s.status] || s.status}`).join(', '),
     tags: ['자동기록'], sensitivity: 'low', source: 'auto',
   });
 }
