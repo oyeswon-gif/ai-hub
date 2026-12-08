@@ -1,5 +1,5 @@
 /* AI Hub v0.9 Service Worker — 캐시 목록은 배포 파일과 동기화(tools/check_sw.py로 검사) */
-const VERSION = 'v0.9.0';
+const VERSION = 'v0.9.1';
 const CACHE = 'ai-hub-' + VERSION;
 const ASSETS = [
   './',
@@ -87,6 +87,16 @@ self.addEventListener('fetch', e => {
 
   e.respondWith(
     caches.match(req).then(hit => {
+      const isCode = /\.(?:js|css)$/.test(url.pathname);
+      if (isCode) {
+        // 코드는 network-first: 새 배포가 바로 반영되고, 오프라인일 때만 캐시를 쓴다
+        return fetch(req)
+          .then(res => {
+            if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+            return res;
+          })
+          .catch(() => hit || new Response('', { status: 503 }));
+      }
       const net = fetch(req).then(res => {
         if (res.ok) {
           const copy = res.clone();

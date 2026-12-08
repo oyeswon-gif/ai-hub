@@ -178,6 +178,9 @@ function openAgent(id) {
     a.officialUrl = url.value.trim();
     a.adapter = adapterSel.value;
     a.config = { ...(a.config || {}), ...(draft.config || {}) };
+    const ad = getAdapter(a.adapter);
+    a.autoCall = ad.mode === 'auto';
+    a.autoCollect = ad.id === 'email';
     a.capabilities = draft.capabilities;
     a.limitDaily = Math.max(1, Number(dDaily.value) || 20);
     a.limitMonthly = Math.max(1, Number(dMonthly.value) || 300);
@@ -204,6 +207,7 @@ function addAgent() {
       state.agents.push({
         id: 'ag_' + Date.now().toString(36), name: n, service: n, vendor: '', role: role.value.trim() || '개인 AI',
         keywords: '', officialUrl: url.value.trim(), icon: '', color: '#4e5968', adapter: adapter.value,
+        autoCall: getAdapter(adapter.value).mode === 'auto', autoCollect: adapter.value === 'email',
         config: {}, capabilities: [], auth: 'none', autoCall: false, autoCollect: false, enabled: true,
         lastTest: null, lastError: '', lastConnectedAt: null, successCount: 0, failCount: 0, totalMs: 0,
         verifiedReply: false, limitDaily: 20, limitMonthly: 300, usageNote: '', research: null,
