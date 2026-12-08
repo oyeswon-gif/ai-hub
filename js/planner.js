@@ -1,7 +1,7 @@
 /* 규칙 기반 업무 분석·분할·배정 (무료 LLM 없이 동작. AI 판단이 아니라 규칙임을 UI에 명시) */
-import { state } from './store.js';
+import { state, agentById } from './store.js';
 import { taskId, keywords } from './util.js';
-import { isAuto } from './gateway.js';
+import { isAuto, connState } from './gateway.js';
 
 export const MODES = [
   { id: 'auto', label: '자동 분배', desc: '요청을 나눠 역할에 맞는 AI에 배정' },
@@ -25,7 +25,7 @@ const PURPOSES = [
   { id: 'report', label: '정리·보고', keys: ['보고서', '정리', '요약', '취합', '리포트'] },
 ];
 
-const RISKY = ['예약', '결제', '송금', '전화', '문자', '발송', '주문', '구매', '취소', '개인정보', '주소', '연락처', '예매'];
+const RISKY = ['예약', '결제', '송금', '전화', '문자', '발송', '주문', '구매', '개인정보', '연락처', '예매', '예약 취소', '취소 요청'];
 
 export function analyze(request) {
   const q = (request || '').toLowerCase();
@@ -58,14 +58,14 @@ function scoreAgent(agent, text) {
   for (const w of words) if (hay.includes(w)) s += 2;
   if (agent.adapter === 'email') s += 0.4;
   if (isAuto(agent)) s += 0.3;
+  const st = connState(agent);
+  if (['needs_setup', 'needs_auth', 'error', 'unlinked'].includes(st)) s -= 2.5; // 미설정 AI는 후순위
   return s;
 }
 
 function pickAgents(text, pool, n) {
   const ranked = pool.map(a => ({ a, s: scoreAgent(a, text) })).sort((x, y) => y.s - x.s);
-  const out = ranked.filter(x => x.s > 0).map(x => x.a);
-  const rest = ranked.filter(x => x.s <= 0).map(x => x.a);
-  return [...out, ...rest].slice(0, n);
+  return ranked.map(x => x.a).slice(0, n);
 }
 
 export function plan(request, { mode = 'auto', agentIds = [] } = {}) {
@@ -120,8 +120,7 @@ export function plan(request, { mode = 'auto', agentIds = [] } = {}) {
       const cand = pickAgents(request + ' ' + s.instruction, pool, pool.length).filter(x => !used.has(x.id));
       const ag = cand[0] || pickAgents(s.instruction, pool, 1)[0];
       s.agentId = ag.id; used.add(ag.id);
-    });
-  }
+    });  }
 
   return { purpose: a, mode, subtasks: subtasks.filter(Boolean), needsApproval: a.needsApproval, notes, ruleBased: true };
 }

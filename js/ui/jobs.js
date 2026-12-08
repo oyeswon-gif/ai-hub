@@ -31,7 +31,7 @@ export function render(root) {
   root.append(
     h('div', { class: 'row between', style: { marginBottom: '10px' } },
       h('div', { class: 'h1' }, '작업'),
-      state.jobs.length ? h('button', { class: 'btn sm ghost', onclick: refreshReplies }, icon('refresh', 16)) : null),
+      state.jobs.length ? h('button', { class: 'btn sm ghost', 'aria-label': 'Cue 회신 확인', onclick: refreshReplies }, icon('refresh', 16)) : null),
     h('div', { class: 'chips', style: { paddingBottom: '10px' } },
       FILTERS.map(([f, l]) => h('button', {
         class: 'chip', 'aria-pressed': String(filter === f),
