@@ -159,24 +159,33 @@ function openAgent(id) {
       write('agents'); closeSheet(); rerender(); toast('삭제했습니다.');
     } }, '삭제'),
     h('button', { class: 'btn ghost sm', onclick: async () => {
+      const err = applyDraft();
+      if (err) return toast(err);
       const r = await testConnection(a); toast(r.message); rerender();
     } }, '테스트'),
     h('button', { class: 'btn primary grow', onclick: () => {
-      if (url.value.trim() && !safeUrl(url.value.trim())) return toast('HTTPS 주소만 등록할 수 있습니다.');
-      a.role = role.value.trim() || a.role;
-      a.keywords = keywords.value.trim();
-      a.officialUrl = url.value.trim();
-      a.adapter = adapterSel.value;
-      a.config = { ...(a.config || {}), ...(draft.config || {}) };
-      a.capabilities = draft.capabilities;
-      a.limitDaily = Math.max(1, Number(dDaily.value) || 20);
-      a.limitMonthly = Math.max(1, Number(dMonthly.value) || 300);
-      a.lastTest = null;
-      if (['email', 'api', 'mcp', 'messaging', 'webhook'].includes(a.adapter)) a.verifiedReply = false;
-      write('agents'); closeSheet(); rerender(); toast('저장했습니다.');
+      const err = applyDraft();
+      if (err) return toast(err);
+      closeSheet(); rerender(); toast('저장했습니다.');
     } }, '저장'),
   );
   sheet(a.name + ' 설정', body, { foot });
+
+  function applyDraft() {
+    if (url.value.trim() && !safeUrl(url.value.trim())) return 'HTTPS 주소만 등록할 수 있습니다.';
+    a.role = role.value.trim() || a.role;
+    a.keywords = keywords.value.trim();
+    a.officialUrl = url.value.trim();
+    a.adapter = adapterSel.value;
+    a.config = { ...(a.config || {}), ...(draft.config || {}) };
+    a.capabilities = draft.capabilities;
+    a.limitDaily = Math.max(1, Number(dDaily.value) || 20);
+    a.limitMonthly = Math.max(1, Number(dMonthly.value) || 300);
+    a.lastTest = null;
+    if (['email', 'api', 'mcp', 'messaging', 'webhook'].includes(a.adapter)) a.verifiedReply = false;
+    write('agents');
+    return '';
+  }
 }
 
 function addAgent() {

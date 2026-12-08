@@ -169,8 +169,9 @@ async function runSubtask(job, sub) {
     return;
   }
 
-  // 무료 한도·중복 확인
-  const lim = limitCheck(agent.id, { prompt: sub.prompt });
+  // 무료 한도·중복 확인 (Task ID가 매번 달라지므로 요청 내용 기준으로 판단)
+  const dedupeKey = `${job.title} ${sub.title} ${sub.instruction || ''}`;
+  const lim = limitCheck(agent.id, { prompt: dedupeKey });
   if (!lim.ok) {
     sub.status = 'failed';
     sub.error = lim.reason;
@@ -199,7 +200,7 @@ async function runSubtask(job, sub) {
   const ms = Math.round(performance.now() - t0);
 
   if (out.ok && out.status !== 'failed') {
-    spend(agent.id, { jobId: job.id, subId: sub.id, hash: hash(`${agent.id}|${sub.prompt}`) });
+    spend(agent.id, { jobId: job.id, subId: sub.id, hash: hash(`${agent.id}|${dedupeKey}`) });
     recordOutcome(agent, true, ms);
     sub.status = out.status === 'done' ? 'done' : out.status === 'running' ? 'running' : 'waiting_manual';
     if (out.result) {
