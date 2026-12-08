@@ -124,8 +124,10 @@ export function dueCount() {
 }
 
 export function nextSummary() {
-  const next = state.automation.rules.filter(r => r.enabled && r.nextAt).sort((a, b) => a.nextAt.localeCompare(b.nextAt))[0];
-  return next ? `${next.name} · ${fmtDateTime(next.nextAt)}` : '예약된 자동화 없음';
+  const enabled = state.automation.rules.filter(r => r.enabled && r.nextAt).sort((a, b) => a.nextAt.localeCompare(b.nextAt));
+  if (enabled.length) return `${enabled[0].name} · ${fmtDateTime(enabled[0].nextAt)}`;
+  const total = state.automation.rules.length;
+  return total ? `예시 ${total}개 꺼짐 · 켜서 사용` : '예약된 자동화 없음';
 }
 
 export const WEEKDAYS = WD;

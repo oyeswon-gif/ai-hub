@@ -185,6 +185,15 @@ function migrateLegacy() {
   return { agents: migrated, jobs, memory, from: legacyJobs || legacyAgents ? 'v0.3.1' : 'v0.2' };
 }
 
+function ensureRules() {
+  if (state.automation.rules && state.automation.rules.length) return;
+  state.automation.rules = DEFAULT_RULES.map(r => ({
+    id: uid('rule'), ...r, enabled: false, createdAt: nowISO(),
+    lastRunAt: null, lastResult: '', nextAt: null, needsApproval: true,
+  }));
+  write('automation');
+}
+
 export function load() {
   const meta = readRaw('meta');
   if (meta && meta.schema === SCHEMA) {
@@ -197,15 +206,8 @@ export function load() {
     state.notices = readRaw('notices') || [];
     state.bridge = readRaw('bridge') || { tasks: {}, lastPoll: null };
     state.settings = deepMerge(DEFAULT_SETTINGS, readRaw('settings') || {});
+    ensureRules();
     return { migrated: false };
-  }
-
-  if (!state.automation.rules.length) {
-    state.automation.rules = DEFAULT_RULES.map(r => ({
-      id: uid('rule'), ...r, enabled: false, createdAt: nowISO(),
-      lastRunAt: null, lastResult: '', nextAt: null, needsApproval: true,
-    }));
-    write('automation');
   }
 
   const legacy = migrateLegacy();
@@ -214,6 +216,7 @@ export function load() {
     state.jobs = legacy.jobs;
     state.memory = legacy.memory;
     state.meta = { schema: SCHEMA, version: VERSION, createdAt: nowISO(), migratedFrom: legacy.from, migratedAt: nowISO(), legacyKept: true };
+    ensureRules();
     writeAll();
     return { migrated: true, from: legacy.from };
   }
@@ -222,6 +225,7 @@ export function load() {
   state.agents = structuredClone(DEFAULT_AGENTS).map(normalizeAgent);
   state.memory.shares = Object.fromEntries(state.agents.map(a => [a.id, 'read']));
   state.memory.projects = ['기본'];
+  ensureRules();
   writeAll();
   return { migrated: false, fresh: true };
 }
