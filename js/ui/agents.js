@@ -33,6 +33,9 @@ export function render(root) {
 function agentRow(a) {
   const info = connInfo(a);
   const m = metrics(a);
+  const ad = getAdapter(a.adapter);
+  const autoCall = ad.mode === 'auto';
+  const autoCollect = a.adapter === 'email';
   return h('article', { class: 'agent-card' },
     h('div', { class: 'ah' },
       avatar(a, 40),
@@ -47,8 +50,8 @@ function agentRow(a) {
       }),
     ),
     h('div', { class: 'row wrap', style: { marginTop: '10px', gap: '6px' } },
-      pill('gray', a.autoCall ? '자동 호출' : '수동 전달'),
-      pill('gray', a.autoCollect ? '답변 자동 수집' : '답변 수동'),
+      pill('gray', autoCall ? '자동 호출' : '수동 전달'),
+      pill('gray', autoCollect ? '답변 자동 수집' : '답변 수동'),
       m.rate !== null ? pill('gray', `성공률 ${m.rate}%`) : null,
       m.avg !== null ? pill('gray', `평균 ${fmtDuration(m.avg)}`) : null,
     ),
@@ -127,8 +130,8 @@ function openAgent(id) {
       kv('연결 방식', getAdapter(draft.adapter).label),
       kv('인증 상태', a.auth === 'oauth' ? 'OAuth/앱 인증' : a.auth === 'app' ? '앱 계정' : a.auth === 'account' ? '서비스 계정' : '없음'),
       kv('마지막 연결', a.lastConnectedAt ? fmtDateTime(a.lastConnectedAt) : '없음'),
-      kv('자동 호출', a.autoCall ? '지원' : '미지원'),
-      kv('답변 자동 수집', a.autoCollect ? '지원' : '미지원'),
+      kv('자동 호출', getAdapter(draft.adapter).mode === 'auto' ? '지원' : '미지원'),
+      kv('답변 자동 수집', draft.adapter === 'email' ? '지원' : '미지원'),
       kv('업무 성공률', m.rate === null ? '기록 없음' : m.rate + '%'),
       kv('평균 응답', m.avg === null ? '기록 없음' : fmtDuration(m.avg)),
       kv('사용량 제한', `일 ${L.daily}건 · 월 ${L.monthly}건`),
