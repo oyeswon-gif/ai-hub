@@ -38,7 +38,7 @@ export function render(root) {
         onclick: () => { filter = f; rerender(); },
       }, `${l}${counts[f] ? ` ${counts[f]}` : ''}`)),
     ),
-    list.length ? list.map(jobCard) : empty('이 필터에 작업이 없습니다.'),
+    list.length ? h('div', {}, list.map(jobCard)) : empty('이 필터에 작업이 없습니다.'),
   );
 
   if (ui.jobFocus) {

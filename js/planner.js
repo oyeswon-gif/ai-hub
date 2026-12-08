@@ -86,15 +86,17 @@ export function plan(request, { mode = 'auto', agentIds = [] } = {}) {
     const ag = pool.find(x => x.id === agentIds[0]) || pickAgents(request, pool, 1)[0];
     subtasks = [mk(a.label + ' 요청', request, ag.id)];
   } else if (mode === 'parallel' || mode === 'verify' || mode === 'failover') {
-    const chosen = (agentIds.length ? pool.filter(x => agentIds.includes(x.id)) : pickAgents(request, pool, mode === 'parallel' ? 3 : 2));
-    const list = chosen.length ? chosen : pool.slice(0, 1);
-    subtasks = list.map(ag => mk(mode === 'verify' ? '교차 검증' : mode === 'failover' ? '기본 실행' : a.label, request, ag.id));
     if (mode === 'failover') {
-      const fallback = pool.filter(x => !list.some(c => c.id === x.id)).map(x => x.id);
-      subtasks.forEach(s => { s.fallbackIds = fallback; });
+      const primary = (agentIds.length ? pool.find(x => x.id === agentIds[0]) : pickAgents(request, pool, 1)[0]) || pool[0];
+      const fallback = pool.filter(x => x.id !== primary.id).map(x => x.id);
+      subtasks = [mk('기본 실행 · ' + primary.name, request, primary.id, [], fallback)];
       if (!fallback.length) notes.push('대체 AI가 없어 장애 대응은 재시도까지만 동작합니다.');
+    } else {
+      const chosen = (agentIds.length ? pool.filter(x => agentIds.includes(x.id)) : pickAgents(request, pool, mode === 'parallel' ? 3 : 2));
+      const list = chosen.length ? chosen : pool.slice(0, 1);
+      subtasks = list.map(ag => mk(mode === 'verify' ? '교차 검증' : a.label, request, ag.id));
+      if (mode === 'verify') notes.push('교차 검증은 규칙 기반 유사도 비교입니다. AI 판정이 아닙니다.');
     }
-    if (mode === 'verify') notes.push('교차 검증은 규칙 기반 유사도 비교입니다. AI 판정이 아닙니다.');
   } else if (mode === 'sequential') {
     const list = (agentIds.length ? pool.filter(x => agentIds.includes(x.id)) : pickAgents(request, pool, 2));
     const seq = list.length >= 2 ? list : [...list, ...pickAgents(request, pool, 2).filter(x => !list.includes(x))];
