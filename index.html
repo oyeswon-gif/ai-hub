@@ -46,7 +46,7 @@
   (async function () {
     try { (await navigator.serviceWorker.getRegistrations()).forEach(function (r) { r.unregister(); }); } catch (e) {}
     try { (await caches.keys()).forEach(function (k) { caches.delete(k); }); } catch (e) {}
-    location.replace(location.pathname + (q.get('screen') ? '#screen=' + q.get('screen') : ''));
+    location.replace(location.pathname + (q.get('screen') ? '?screen=' + q.get('screen') : ''));
   })();
 })();
 </script>

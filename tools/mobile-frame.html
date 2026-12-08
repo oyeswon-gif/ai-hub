@@ -24,13 +24,8 @@
   </div>
 <script>
   const q = new URLSearchParams(location.search);
-  const src = '../index.html' + (q.has('fresh') ? '?fresh=1' : '?frame=1');
+  const src = '../index.html?frame=1' + (q.has('fresh') ? '&fresh=1' : '') + (q.get('screen') ? '&screen=' + q.get('screen') : '');
   document.getElementById('f').src = src;
-  if (q.get('screen')) {
-    document.getElementById('f').addEventListener('load', () => {
-      try { document.getElementById('f').contentWindow.location.hash = 'screen=' + q.get('screen'); } catch (e) {}
-    });
-  }
 </script>
 </body>
 </html>

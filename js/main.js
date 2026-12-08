@@ -65,8 +65,12 @@ function build() {
 const result = load();
 setRenderer(render);
 build();
-const hashScreen = (location.hash.match(/screen=(\w+)/) || [])[1];
+const hashScreen = (location.hash.match(/screen=(\w+)/) || [])[1] || new URLSearchParams(location.search).get('screen');
 if (hashScreen && SCREENS[hashScreen]) ui.screen = hashScreen;
+window.addEventListener('hashchange', () => {
+  const m = (location.hash.match(/screen=(\w+)/) || [])[1];
+  if (m && SCREENS[m]) { ui.screen = m; render(); }
+});
 document.getElementById('ver').textContent = 'v' + VERSION;
 bell.addEventListener('click', openNotices);
 bell.addEventListener('click', () => setTimeout(render, 50));
