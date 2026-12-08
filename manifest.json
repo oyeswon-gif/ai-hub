@@ -1,1 +1,23 @@
-{"name":"AI Hub","short_name":"AI Hub","id":"./","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f5f6f8","theme_color":"#f5f6f8","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "AI Hub",
+  "short_name": "AI Hub",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f4f6",
+  "theme_color": "#f2f4f6",
+  "lang": "ko",
+  "dir": "ltr",
+  "description": "여러 개인형 AI에게 한 번에 업무를 지시하고 결과를 한곳에서 받는 개인용 AI 오케스트레이션",
+  "icons": [
+    { "src": "./assets/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "새 업무", "url": "./index.html#home" },
+    { "name": "작업함", "url": "./index.html#jobs" }
+  ]
+}
